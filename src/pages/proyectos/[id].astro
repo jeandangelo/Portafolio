@@ -1,0 +1,53 @@
+---
+// Ficha de cada proyecto, generada a partir de su archivo Markdown.
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { tipos, estados, ruta } from '../../data/sitio';
+
+export async function getStaticPaths() {
+  const proyectos = await getCollection('proyectos');
+  return proyectos.map((p) => ({ params: { id: p.id }, props: { proyecto: p } }));
+}
+
+const { proyecto } = Astro.props;
+const d = proyecto.data;
+const { Content } = await render(proyecto);
+---
+<Base titulo={d.titulo} descripcion={d.resumen}>
+  <article class="seccion">
+    <p class="volver"><a href={ruta('proyectos/')}>← volver a la cartelera</a></p>
+    <p class="meta">{d.anio} · {tipos[d.tipo].toLowerCase()} · {estados[d.estado].toLowerCase()}</p>
+    <h1>{d.titulo}</h1>
+    <p class="resumen">{d.resumen}</p>
+    <p class="chips">
+      {d.tecnologias.map((t) => <span class="chip">{t}</span>)}
+    </p>
+    <p class="acciones">
+      {d.repo && <a class="boton" href={d.repo}>ver código ↗</a>}
+      {d.demo && <a class="boton principal" href={d.demo}>probar demo ↗</a>}
+    </p>
+    <div class="ficha">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .volver a, .meta { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; text-decoration: none; }
+  .meta { color: var(--neon-glow); margin: 2rem 0 .5rem; }
+  h1 { margin: 0; font-size: clamp(2.8rem, 8vw, 5.5rem); }
+  .resumen { max-width: 42ch; font-size: 1.15rem; color: var(--bone-dim); }
+  .chips { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0 1rem; }
+  .ficha { max-width: 44rem; }
+  .ficha :global(h2) {
+    margin: 3rem 0 1rem; font-family: var(--font-mono); font-size: .8rem; font-weight: 500;
+    letter-spacing: .3em; text-transform: uppercase; color: var(--bone-dim);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .ficha :global(h2)::after { content: ''; height: 1px; flex: 1; background: var(--static); }
+  .ficha :global(strong) { color: var(--bone); font-weight: 500; }
+  .ficha :global(p), .ficha :global(li) { color: var(--bone-dim); }
+  .ficha :global(li) { margin-bottom: .5rem; }
+  .ficha :global(li::marker) { color: var(--blood-glow); }
+</style>

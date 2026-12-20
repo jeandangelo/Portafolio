@@ -1,0 +1,102 @@
+---
+// Plantilla común: <head> (título, descripción y vista previa al compartir),
+// menú, efectos de pantalla (grano, barrido, viñeta) y pie de página.
+import '../styles/global.css';
+import { sitio, ruta } from '../data/sitio';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+}
+
+const { titulo, descripcion = sitio.descripcion } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} · ${sitio.nombre}` : `${sitio.nombre} · Portafolio`;
+const urlCanonica = new URL(Astro.url.pathname, Astro.site);
+const actual = Astro.url.pathname;
+
+const menu = [
+  { href: ruta(), texto: 'inicio' },
+  { href: ruta('proyectos/'), texto: 'proyectos' },
+  { href: ruta('sobre-mi/'), texto: 'sobre mí' },
+  { href: ruta('contacto/'), texto: 'contacto' },
+];
+const activo = (href: string) => (href === ruta() ? actual === href : actual.startsWith(href));
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={urlCanonica} />
+    <link rel="icon" type="image/svg+xml" href={ruta('favicon.svg')} />
+    <meta name="theme-color" content="#0a0908" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;600&family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Vista previa al pegar el link en LinkedIn, WhatsApp, etc. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={urlCanonica} />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:image" content={new URL(ruta('og.png'), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="grain-overlay">
+    <div class="vignette" aria-hidden="true"></div>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="cabecera">
+      <nav class="nav" aria-label="Principal">
+        <a href={ruta()} class="marca">{sitio.nombre}</a>
+        <ul>
+          {menu.map((m) => (
+            <li><a href={m.href} aria-current={activo(m.href) ? 'page' : undefined}>{m.texto}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main id="contenido">
+      <slot />
+    </main>
+    <footer class="pie">
+      <span>© {new Date().getFullYear()} {sitio.nombre}</span>
+      <span class="pie-links">
+        <a href={sitio.links.github}>github ↗</a>
+        <a href={sitio.links.linkedin}>linkedin ↗</a>
+      </span>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .cabecera {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10, 9, 8, .88); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--static);
+  }
+  .nav {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: .5rem 1.5rem; padding: .9rem var(--margen);
+  }
+  .marca { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: var(--bone); text-decoration: none; }
+  .nav ul { display: flex; flex-wrap: wrap; gap: 1.2rem; list-style: none; margin: 0; padding: 0; }
+  .nav ul a {
+    font-family: var(--font-mono); font-size: .75rem; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--bone-dim); text-decoration: none;
+  }
+  .nav ul a:hover, .nav ul a[aria-current='page'] { color: var(--bone); }
+  .nav ul a[aria-current='page'] { border-bottom: 1px solid var(--blood-glow); }
+  main { min-height: 70vh; }
+  .pie {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;
+    border-top: 1px solid var(--static); padding: 3rem var(--margen);
+    font-family: var(--font-mono); font-size: .75rem; color: var(--bone-dim);
+  }
+  .pie-links { display: flex; gap: 1.2rem; }
+  .pie a { text-decoration: none; }
+</style>

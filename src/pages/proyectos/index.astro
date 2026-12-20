@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import TarjetaProyecto from '../../components/TarjetaProyecto.astro';
+import { getCollection } from 'astro:content';
+import { tipos } from '../../data/sitio';
+
+const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.orden - b.data.orden);
+// Solo se ofrecen como filtro los tipos que tienen al menos un proyecto.
+const tiposUsados = [...new Set(proyectos.map((p) => p.data.tipo))];
+---
+<Base titulo="Proyectos" descripcion="La cartelera completa: qué problema resuelve cada proyecto, qué decidí y en qué estado está.">
+  <section class="seccion">
+    <h1>Cartelera</h1>
+    <p class="suave intro">Cada ficha cuenta qué problema resolvía, qué decidí, qué descarté y qué aprendí.</p>
+
+    <div class="filtros" role="group" aria-label="Filtrar por tipo">
+      <button type="button" data-filtro="todos" aria-pressed="true">todos</button>
+      {tiposUsados.map((t) => (
+        <button type="button" data-filtro={t} aria-pressed="false">{tipos[t].toLowerCase()}</button>
+      ))}
+    </div>
+
+    <ul class="lista" id="lista">
+      {proyectos.map((p, i) => <TarjetaProyecto proyecto={p} numero={i + 1} />)}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  // Filtro simple por tipo. Sin JavaScript, la lista completa se ve igual.
+  const botones = document.querySelectorAll<HTMLButtonElement>('[data-filtro]');
+  const tarjetas = document.querySelectorAll<HTMLElement>('#lista [data-tipo]');
+  botones.forEach((b) =>
+    b.addEventListener('click', () => {
+      const filtro = b.dataset.filtro;
+      botones.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      tarjetas.forEach((t) => {
+        t.hidden = filtro !== 'todos' && t.dataset.tipo !== filtro;
+      });
+    }),
+  );
+</script>
+
+<style>
+  h1 { margin: 0 0 .5rem; font-size: clamp(2.5rem, 7vw, 4.5rem); }
+  .intro { max-width: 50ch; }
+  .filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2rem 0; }
+  .filtros button {
+    font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase;
+    padding: .4rem .9rem; cursor: pointer; background: transparent; color: var(--bone-dim); border: 1px solid var(--static);
+  }
+  .filtros button[aria-pressed='true'] { color: var(--bone); border-color: var(--blood-glow); background: var(--blood); }
+  .lista { list-style: none; margin: 0; padding: 0; }
+</style>
