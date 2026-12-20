@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Sobre mí" descripcion="Quién soy, qué estudio y qué me interesa.">
+  <section class="seccion">
+    <h1>Sobre mí</h1>
+    <div class="texto">
+      <p>
+        Soy estudiante de Ingeniería Civil Informática en la Universidad Mayor y vivo en Santiago.
+        Hoy hago mi práctica profesional en Brajovic y Cía. Ltda., la empresa donde trabajo desde 2021.
+      </p>
+      <p>
+        Me interesa la tecnología como herramienta para resolver problemas concretos. En paralelo
+        desarrollo proyectos personales que cruzan la programación con lo audiovisual: una biblioteca
+        de películas propia, un servidor para verlas desde el celular o la tele, un generador de reels
+        de cine y una app que organiza mi día.
+      </p>
+      <p>
+        Este sitio es parte de ese camino: reúne lo que voy construyendo y, con el tiempo, será también
+        la casa de mis proyectos creativos.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 { margin: 0 0 2rem; font-size: clamp(2.5rem, 7vw, 4.5rem); }
+  .texto { max-width: 42rem; color: var(--bone-dim); font-size: 1.05rem; }
+</style>

@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { sitio } from '../data/sitio';
+---
+<Base titulo="Contacto" descripcion="Dónde encontrarme.">
+  <section class="seccion">
+    <h1>Contacto</h1>
+    <p class="suave">La forma más directa de hablar conmigo:</p>
+    <ul class="links">
+      <li><a href={sitio.links.linkedin}>linkedin ↗</a></li>
+      <li><a href={sitio.links.github}>github ↗</a></li>
+      {sitio.links.correo && <li><a href={`mailto:${sitio.links.correo}`}>{sitio.links.correo}</a></li>}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  h1 { margin: 0 0 1rem; font-size: clamp(2.5rem, 7vw, 4.5rem); }
+  .links { list-style: none; padding: 0; }
+  .links li { margin: .8rem 0; }
+  .links a { font-family: var(--font-display); font-size: 1.8rem; text-decoration: none; }
+</style>

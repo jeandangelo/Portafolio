@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import TarjetaProyecto from '../components/TarjetaProyecto.astro';
+import { getCollection } from 'astro:content';
+import { ruta } from '../data/sitio';
+
+const destacados = (await getCollection('proyectos', (p) => p.data.destacado))
+  .sort((a, b) => a.data.orden - b.data.orden);
+---
+<Base>
+  <section class="hero">
+    <!-- línea de barrido vertical -->
+    <div class="animate-scan barrido" aria-hidden="true"></div>
+    <!-- barra de interferencia ocasional -->
+    <div class="animate-glitchbar interferencia" aria-hidden="true"></div>
+
+    <p class="animate-bulb sobretitulo">/// portafolio personal — ingeniería civil informática</p>
+    <h1 class="animate-chroma">Sistemas que ordenan el cao<span class="rojo">s</span>.</h1>
+    <p class="bajada">
+      Contenido, hábitos, datos. Construyo herramientas que toman lo disperso y le dan
+      forma, con una obsesión por el detalle visual.
+    </p>
+    <p class="acciones">
+      <a class="boton principal" href={ruta('proyectos/')}>ver cartelera</a>
+      <a class="boton" href={ruta('sobre-mi/')}>sobre mí</a>
+    </p>
+  </section>
+
+  <section class="seccion" aria-labelledby="cartelera">
+    <h2 id="cartelera" class="rotulo">cartelera — {destacados.length} en exhibición</h2>
+    <ul class="lista">
+      {destacados.map((p, i) => <TarjetaProyecto proyecto={p} numero={i + 1} />)}
+    </ul>
+  </section>
+
+  <section class="seccion sobre" aria-labelledby="sobre">
+    <h2 id="sobre" class="rotulo">sobre mí</h2>
+    <p class="texto-sobre">
+      Estudiante de <strong>Ingeniería Civil Informática</strong>, hoy en mi práctica profesional.
+      Me interesa el punto donde el código deja de ser invisible y empieza a <strong>sentirse</strong>: por eso cada herramienta que construyo tiene una identidad propia,
+      no una plantilla.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative; display: flex; flex-direction: column; justify-content: center;
+    min-height: 88vh; padding: 8vw var(--margen); border-bottom: 1px solid var(--static); overflow: hidden;
+  }
+  .barrido { position: absolute; left: 0; right: 0; height: 1px; opacity: .4; background: linear-gradient(to right, transparent, var(--neon-glow), transparent); }
+  .interferencia { position: absolute; left: 0; right: 0; height: .9rem; opacity: 0; background: linear-gradient(to right, transparent, rgba(200,57,79,.15), transparent); }
+  .sobretitulo {
+    margin: 0 0 1.5rem; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .3em;
+    text-transform: uppercase; color: var(--neon-glow);
+  }
+  h1 { margin: 0; font-size: clamp(3rem, 9vw, 7rem); line-height: .95; }
+  .rojo { color: var(--blood-glow); }
+  .bajada { margin-top: 2rem; max-width: 32ch; font-size: 1.05rem; color: var(--bone-dim); }
+  .acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .sobre { border-top: 1px solid var(--static); }
+  .texto-sobre { max-width: 60ch; margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; color: var(--bone-dim); }
+  .texto-sobre strong { font-weight: 600; color: var(--bone); }
+</style>
